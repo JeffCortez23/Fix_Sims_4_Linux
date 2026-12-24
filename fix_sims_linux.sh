@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # ==============================================================================
-#   💎 Fix Sims 4 Linux (Edición Comunitaria) v2.3
+#   💎 Fix Sims 4 Linux (Edición Comunitaria) v2.4
 #   Soporta Steam, Steam Deck, Lutris, Bottles, Heroic & Wine
 #   Compatible con nuevas versiones de EA App
 #   Desarrollado por Jeff Cortez (github.com/JeffCortez23)
@@ -15,7 +15,7 @@ ICON_PATH="$HOME/.local/share/icons/fix-sims-4.svg"
 APP_INSTALL_DIR="$HOME/.local/share/fix-sims-4"
 INSTALLED_SCRIPT="$APP_INSTALL_DIR/fix_sims_linux.sh"
 RAW_URL="https://raw.githubusercontent.com/JeffCortez23/Fix_Sims_4_Linux/main/fix_sims_linux.sh"
-VERSION="2.3"
+VERSION="2.4"
 
 # Habilitar actualización dinámica de tamaño de ventana en bash
 shopt -s checkwinsize 2>/dev/null || true
@@ -339,70 +339,126 @@ LISTA_KITS=(
     SP77 SP78 SP79 SP80 SP81 SP82 SP83 SP84 SP87
 )
 
-# --- AUTO-DESCARGADOR DE UNLOCKER (CON HEADERS Y VERIFICACIÓN SHA-256) ---
+# --- GESTOR E IMPORTADOR DE EA DLC UNLOCKER (PANEL WEB JARDINERA / LOCAL) ---
 descargar_unlocker_auto() {
     clear
     local P
     P=$(obtener_padding)
     echo -e "\n\n"
     echo -e "${P}\e[1;36m╭──────────────────────────────────────────────────────────────╮\e[0m"
-    echo -e "${P}\e[1;36m│\e[0m          \e[1;32m🌐 DESCARGA AUTOMÁTICA DEL EA DLC UNLOCKER\e[0m          \e[1;36m│\e[0m"
+    echo -e "${P}\e[1;36m│\e[0m        \e[1;32m🌐 GESTOR / IMPORTADOR DE EA DLC UNLOCKER\e[0m            \e[1;36m│\e[0m"
     echo -e "${P}\e[1;36m╰──────────────────────────────────────────────────────────────╯\e[0m\n"
-    echo -e "${P}Conectando con el servidor oficial (Tiesas Archives / Anadius)..."
+
     mkdir -p "$UNLOCKER_STORE/ea_app"
-    
-    PAD_LEN=${#P} python3 -c '
-import urllib.request, json, ssl, hashlib, os, sys, uuid
-from pathlib import Path
 
-pad = " " * int(os.environ.get("PAD_LEN", "0"))
-store = Path(os.path.expanduser("~/.local/share/sims4_unlocker"))
-manifest_url = "https://access.tiesasarchives.uk/api/unlocker/manifest?channel=stable&platform=linux&architecture=x64"
-device_id = str(uuid.uuid4())
-headers = {
-    "X-Web-Jardinera-Device-Id": device_id,
-    "X-Web-Jardinera-Bootstrap-Version": "1.0.1",
-    "User-Agent": "WebJardineraSecureBootstrap/1.0.1"
-}
-
-try:
-    ctx = ssl.create_default_context()
-    req = urllib.request.Request(manifest_url, headers=headers)
-    with urllib.request.urlopen(req, context=ctx, timeout=15) as resp:
-        data = json.load(resp)
-    
-    version = data.get("version", "3.4.0")
-    print(f"{pad}  ✔ Publicación oficial encontrada: v{version}")
-    
-    for art in data.get("artifacts", []):
-        rel_path = art["path"]
-        dest = store / rel_path
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        print(f"{pad}  ⬇ Descargando: {rel_path}...")
-        
-        art_req = urllib.request.Request(art["downloadUrl"], headers=headers)
-        with urllib.request.urlopen(art_req, context=ctx, timeout=30) as d_resp:
-            content = d_resp.read()
-        
-        if hashlib.sha256(content).hexdigest().lower() != art["sha256"].lower():
-            raise ValueError(f"Error de integridad en {rel_path}")
-        
-        dest.write_bytes(content)
-        
-    print(f"\n{pad}  \033[1;32m✔ ¡Archivos del Unlocker descargados y verificados con éxito!\033[0m")
-except Exception as e:
-    print(f"\n{pad}  \033[1;31m❌ Error al descargar automáticamente: {e}\033[0m")
-    sys.exit(1)
-'
-
-    if [ $? -eq 0 ]; then
-        echo -e "\n${P}\e[1;32mArchivos guardados en:\e[0m $UNLOCKER_STORE"
-        UNLOCKER_DLL="$UNLOCKER_STORE/ea_app/version.dll"
-        UNLOCKER_INI="$UNLOCKER_STORE/config.ini"
-        UNLOCKER_GAME_INI="$UNLOCKER_STORE/g_LOS SIMS 4.ini"
+    # Mostrar estado actual del almacén local
+    if [ -f "$UNLOCKER_STORE/ea_app/version.dll" ] && [ -f "$UNLOCKER_STORE/config.ini" ] && [ -f "$UNLOCKER_STORE/g_LOS SIMS 4.ini" ]; then
+        local fecha_ini
+        fecha_ini=$(date -r "$UNLOCKER_STORE/g_LOS SIMS 4.ini" "+%Y-%m-%d %H:%M" 2>/dev/null || echo "desconocida")
+        echo -e "${P}  \e[1;32m✔ Copia local instalada en:\e[0m $UNLOCKER_STORE"
+        echo -e "${P}  \e[2;37m  Última actualización de g_LOS SIMS 4.ini: $fecha_ini\e[0m\n"
     else
-        echo -e "\n${P}\e[33mSi prefieres descargarlo de Telegram: https://t.me/c/3910223807/11\e[0m"
+        echo -e "${P}  \e[1;33m⚠ Aún no tienes archivos del Unlocker en:\e[0m $UNLOCKER_STORE\n"
     fi
+
+    echo -e "${P}  \e[1;37mWeb Jardinera migró sus descargas a un panel privado con\e[0m"
+    echo -e "${P}  \e[1;37minicio de sesión de Google, por lo que ya no es posible\e[0m"
+    echo -e "${P}  \e[1;37mdescargarlo sin navegador.\e[0m\n"
+    echo -e "${P}  \e[1;36mPanel oficial:\e[0m https://panel.tiesasarchives.uk/downloads"
+    echo -e "${P}  \e[2;37m(Entra a la carpeta 'Fertilizante Linux' para descargarlo)\e[0m\n"
+
+    echo -e "${P}  \e[1;33m[1]\e[0m 🌐  \e[1;37mAbrir Panel de Descargas en el navegador\e[0m"
+    echo -e "${P}  \e[1;33m[2]\e[0m 📦  \e[1;37mImportar Unlocker descargado\e[0m \e[2;37m(.zip, .7z, .rar, .tar.gz o carpeta)\e[0m"
+    echo -e "${P}  \e[1;31m[0]\e[0m ↩️   \e[1;37mVolver al menú principal\e[0m\n"
+    echo -ne "${P}\e[1;33m👉 Elige una opción (0-2):\e[0m "
+    local sub_op
+    leer_teclado sub_op
+
+    case "$sub_op" in
+        1)
+            echo -e "\n${P}\e[1;34mAbriendo https://panel.tiesasarchives.uk/downloads ...\e[0m"
+            if command -v xdg-open &>/dev/null; then
+                xdg-open "https://panel.tiesasarchives.uk/downloads" >/dev/null 2>&1 &
+            else
+                echo -e "${P}Copia y abre esta URL en tu navegador:"
+                echo -e "${P}https://panel.tiesasarchives.uk/downloads"
+            fi
+            echo -e "${P}\e[2;37mCuando termines de descargarlo, vuelve aquí y elige la opción [2].\e[0m"
+            ;;
+        2)
+            echo -e "\n${P}\e[1;34m💡 PRO-TIP:\e[0m Arrastra aquí el archivo (.zip/.7z/.rar/.tar.gz)"
+            echo -e "${P}o la carpeta descomprimida del Unlocker y presiona Enter:"
+            echo -ne "${P}> "
+            local src_path
+            leer_teclado src_path
+            src_path="${src_path//\'/}"
+            src_path="${src_path//\"/}"
+            src_path="${src_path%"${src_path##*[![:space:]]}"}"
+            src_path="${src_path#"${src_path%%[![:space:]]*}"}"
+
+            if [ -z "$src_path" ] || [ ! -e "$src_path" ]; then
+                echo -e "\n${P}\e[1;31m❌ Ruta no válida o no encontrada.\e[0m"
+            else
+                local work_dir="$src_path"
+                local tmp_extract=""
+                if [ -f "$src_path" ]; then
+                    tmp_extract=$(mktemp -d)
+                    echo -e "\n${P}\e[1;34mDescomprimiendo archivo...\e[0m"
+                    if [[ "$src_path" == *.tar.gz || "$src_path" == *.tgz || "$src_path" == *.tar.xz ]]; then
+                        tar -xf "$src_path" -C "$tmp_extract" 2>/dev/null
+                    elif command -v 7z &>/dev/null; then
+                        7z x "$src_path" -o"$tmp_extract" -y >/dev/null 2>&1
+                    elif command -v unzip &>/dev/null && [[ "$src_path" == *.zip ]]; then
+                        unzip -o "$src_path" -d "$tmp_extract" >/dev/null 2>&1
+                    else
+                        echo -e "${P}\e[1;31m❌ Necesitas '7z' o 'unzip' instalado para descomprimir este archivo.\e[0m"
+                    fi
+                    work_dir="$tmp_extract"
+                fi
+
+                local found_dll found_cfg found_game_ini
+                found_dll=$(find "$work_dir" -type f -path "*/ea_app/version.dll" 2>/dev/null | head -n1)
+                [ -z "$found_dll" ] && found_dll=$(find "$work_dir" -type f -iname "version.dll" 2>/dev/null | head -n1)
+                found_cfg=$(find "$work_dir" -type f -iname "config.ini" 2>/dev/null | head -n1)
+                found_game_ini=$(find "$work_dir" -type f \( -iname "g_LOS SIMS 4.ini" -o -iname "g_The Sims 4.ini" \) 2>/dev/null | head -n1)
+
+                local ok_count=0
+                if [ -n "$found_dll" ]; then
+                    cp -f "$found_dll" "$UNLOCKER_STORE/ea_app/version.dll"
+                    echo -e "${P}  \e[1;32m✔\e[0m version.dll actualizado"
+                    ((ok_count++))
+                fi
+                if [ -n "$found_cfg" ]; then
+                    cp -f "$found_cfg" "$UNLOCKER_STORE/config.ini"
+                    echo -e "${P}  \e[1;32m✔\e[0m config.ini actualizado"
+                    ((ok_count++))
+                fi
+                if [ -n "$found_game_ini" ]; then
+                    cp -f "$found_game_ini" "$UNLOCKER_STORE/g_LOS SIMS 4.ini"
+                    echo -e "${P}  \e[1;32m✔\e[0m g_LOS SIMS 4.ini actualizado"
+                    ((ok_count++))
+                fi
+
+                [ -n "$tmp_extract" ] && rm -rf "$tmp_extract"
+
+                if [ "$ok_count" -ge 3 ]; then
+                    echo -e "\n${P}\e[1;32m✔ ¡Unlocker importado con éxito en $UNLOCKER_STORE!\e[0m"
+                    echo -e "${P}\e[2;37mAhora puedes usar la opción [2] para inyectarlo en el juego.\e[0m"
+                    UNLOCKER_DLL="$UNLOCKER_STORE/ea_app/version.dll"
+                    UNLOCKER_INI="$UNLOCKER_STORE/config.ini"
+                    UNLOCKER_GAME_INI="$UNLOCKER_STORE/g_LOS SIMS 4.ini"
+                elif [ "$ok_count" -gt 0 ]; then
+                    echo -e "\n${P}\e[1;33m⚠ Se importaron $ok_count de 3 archivos. Verifica que el paquete contenga version.dll, config.ini y g_LOS SIMS 4.ini.\e[0m"
+                else
+                    echo -e "\n${P}\e[1;31m❌ No se encontraron version.dll, config.ini ni g_LOS SIMS 4.ini en esa ruta.\e[0m"
+                fi
+            fi
+            ;;
+        0|"")
+            return 0
+            ;;
+    esac
+
     echo -ne "\n${P}Presiona Enter para continuar..."
     leer_teclado
 }
@@ -1147,6 +1203,9 @@ mostrar_acerca_de() {
     echo -e "${P}  \e[1;37m• Compatibilidad:\e[0m \e[1;35mSteam, Steam Deck, Lutris, Bottles, Heroic, Wine\e[0m"
     echo -e "\n${P}\e[1;36m────────────────────────────────────────────────────────────────\e[0m"
     echo -e "${P}\e[1;33m📜 HISTORIAL DE CAMBIOS (CHANGELOG):\e[0m\n"
+    echo -e "${P}  \e[1;32m[v2.4] - Gestor / Importador de Unlocker (Panel Web Jardinera)\e[0m"
+    echo -e "${P}    • 🌐 \e[1;37mPanel Privado:\e[0m Acceso directo a panel.tiesasarchives.uk/downloads."
+    echo -e "${P}    • 📦 \e[1;37mImportador Local:\e[0m Arrastra .zip/.7z/.rar/.tar.gz o carpeta del Unlocker.\n"
     echo -e "${P}  \e[1;32m[v2.3] - Optimización Gráfica, DXVK Anti-Stutter & Auto-Updater\e[0m"
     echo -e "${P}    • 🚀 \e[1;37mAuto-Update GitHub:\e[0m Detección y auto-reemplazo transparente al iniciar."
     echo -e "${P}    • 📌 \e[1;37mInstalación Persistente:\e[0m Acceso directo vinculado a ~/.local/share/fix-sims-4/."
@@ -1192,7 +1251,7 @@ while true; do
     echo -e "${P}  \e[1;33m[4]\e[0m 📂  \e[1;37mAbrir carpeta Mods del juego\e[0m \e[2;37m(Mods / CC)\e[0m"
     echo -e "${P}  \e[1;33m[5]\e[0m 🔍  \e[1;37mDiagnóstico de DLCs e Inyección\e[0m \e[2;37m(Health Check)\e[0m"
     echo -e "${P}  \e[1;33m[6]\e[0m 🧹  \e[1;37mLimpiar Caché del Juego\e[0m \e[2;37m(Solución Carga Infinita)\e[0m"
-    echo -e "${P}  \e[1;33m[7]\e[0m 🌐  \e[1;37mDescargar / Actualizar EA DLC Unlocker\e[0m \e[2;37m(Auto)\e[0m"
+    echo -e "${P}  \e[1;33m[7]\e[0m 🌐  \e[1;37mActualizar / Importar EA DLC Unlocker\e[0m \e[2;37m(Panel / Local)\e[0m"
     echo -e "${P}  \e[1;33m[8]\e[0m 🖥️   \e[1;37mCrear Acceso Directo\e[0m \e[2;37m(.desktop / Steam Deck)\e[0m"
     echo -e "${P}  \e[1;33m[9]\e[0m 🔪  \e[1;37mForzar cierre de procesos colgados\e[0m \e[2;37m(Fix Sims/EA)\e[0m"
     echo -e "${P}  \e[1;33m[10]\e[0m ⚙️   \e[1;37mReconfigurar rutas del script / Lanzador\e[0m"

@@ -1,4 +1,4 @@
-# 🛠️ Fix Sims 4 Linux 🐧 (v2.3)
+# 🛠️ Fix Sims 4 Linux 🐧 (v2.4)
 
 ¡Hola! Si juegas a **Los Sims 4 en Linux o Steam Deck** (mediante **Steam, Lutris, Bottles, Heroic o Wine**), sabes que las actualizaciones de la **EA App** suelen romper la activación de los DLCs, dejar procesos huérfanos, provocar caídas de FPS o tirones por shaders.
 
@@ -21,7 +21,7 @@ curl -sSL https://tinyurl.com/fix-sims-4-linux | bash
 
 ---
 
-### ✨ Funciones Principales (v2.3)
+### ✨ Funciones Principales (v2.4)
 
 * 🚀 **Auto-Actualizador Inteligente & Accesos Directos Persistentes:**
   * Al iniciar, el gestor consulta automáticamente si hay una nueva versión en GitHub (sin demoras ni bloqueos offline). Si existe, te ofrece actualizarse con 1 tecla (`S`), descargando, validando sintaxis (`bash -n`) y reiniciando en el acto.
@@ -118,7 +118,10 @@ funcsave fixsims
 
 ### 📜 Changelog / Historial de Versiones
 
-#### 🚀 Versión 2.3 (Actual)
+#### 🚀 Versión 2.4 (Actual)
+* **🌐 Nuevo Gestor / Importador de Unlocker (Panel Web Jardinera):** Reemplaza el antiguo endpoint público de `access.tiesasarchives.uk` (ahora migrado a panel privado con login de Google en `panel.tiesasarchives.uk/downloads`). Permite abrir el panel oficial en el navegador e importar directamente archivos `.zip`, `.7z`, `.rar`, `.tar.gz` o carpetas arrastrándolos a la terminal.
+
+#### 🚀 Versión 2.3
 * **🚀 Auto-Actualizador Nativo:** El script comprueba automáticamente si hay nuevas actualizaciones en GitHub al iniciar y se auto-actualiza en el acto tras confirmar con una tecla.
 * **📌 Accesos Directos Persistentes:** Al crear el lanzador `.desktop`, el script se copia de forma segura e independiente en `~/.local/share/fix-sims-4/`, de modo que el acceso directo nunca se rompe y siempre recibe actualizaciones.
 * **⚡ Optimización Gráfica, GPU & DXVK Anti-Stutter:**
