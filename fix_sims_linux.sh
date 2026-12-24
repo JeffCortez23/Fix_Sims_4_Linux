@@ -365,7 +365,7 @@ descargar_unlocker_auto() {
     echo -e "${P}  \e[1;37minicio de sesión de Google, por lo que ya no es posible\e[0m"
     echo -e "${P}  \e[1;37mdescargarlo sin navegador.\e[0m\n"
     echo -e "${P}  \e[1;36mPanel oficial:\e[0m https://panel.tiesasarchives.uk/downloads"
-    echo -e "${P}  \e[2;37m(Entra a la carpeta 'Fertilizante Linux' para descargarlo)\e[0m\n"
+    echo -e "${P}  \e[2;37m(Entra a 'Fertilizante Windows' ➔ descarga 'Abono Clásico')\e[0m\n"
 
     echo -e "${P}  \e[1;33m[1]\e[0m 🌐  \e[1;37mAbrir Panel de Descargas en el navegador\e[0m"
     echo -e "${P}  \e[1;33m[2]\e[0m 📦  \e[1;37mImportar Unlocker descargado\e[0m \e[2;37m(.zip, .7z, .rar, .tar.gz o carpeta)\e[0m"
